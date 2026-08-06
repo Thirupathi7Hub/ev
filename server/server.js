@@ -25,9 +25,6 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files (for uploaded images)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Database connection
-import './config/database.js';
-
 // Routes
 import bookingRoutes from './routes/booking.js';
 import comboRoutes from './routes/combos.js';
@@ -38,6 +35,31 @@ app.use('/api/booking', bookingRoutes);
 app.use('/api/combos', comboRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/testimonials', testimonialRoutes);
+
+app.get('/', (req, res) => {
+  res.type('html').send(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Elegant Events API</title>
+  </head>
+  <body style="margin:0;background:#101418;color:#f7f3eb;font-family:Arial,sans-serif">
+    <main style="max-width:760px;margin:0 auto;padding:72px 24px">
+      <p style="margin:0 0 12px;color:#d6ad60;font-size:14px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase">Luxury event management</p>
+      <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:clamp(42px,8vw,72px);font-weight:400;line-height:1">Elegant Events API</h1>
+      <p style="max-width:620px;margin:0 0 40px;color:#c7cbd0;font-size:19px;line-height:1.6">The booking, event package, gallery, and testimonial services are online and connected to MongoDB.</p>
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px">
+        <a href="/api/health" style="padding:22px;border:1px solid #3a424a;border-radius:10px;color:#f7f3eb;text-decoration:none"><strong style="display:block;margin-bottom:8px;color:#d6ad60">Health</strong>Check service status</a>
+        <a href="/api/docs" style="padding:22px;border:1px solid #3a424a;border-radius:10px;color:#f7f3eb;text-decoration:none"><strong style="display:block;margin-bottom:8px;color:#d6ad60">Documentation</strong>Browse API endpoints</a>
+        <a href="/api/combos" style="padding:22px;border:1px solid #3a424a;border-radius:10px;color:#f7f3eb;text-decoration:none"><strong style="display:block;margin-bottom:8px;color:#d6ad60">Packages</strong>View event packages</a>
+      </section>
+    </main>
+  </body>
+</html>`);
+});
+
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Health check route
 app.get('/api/health', (req, res) => {

@@ -1,0 +1,34 @@
+services:
+  database:
+    image: mongo:7.0
+    network_mode: host
+    command: ["mongod", "--bind_ip", "127.0.0.1", "--port", "27017"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: node:22-bookworm
+    working_dir: /workspace/server
+    network_mode: host
+    volumes:
+      - .:/workspace
+      - server-node-modules:/workspace/server/node_modules
+    environment:
+      IS_ALLOY: ${IS_ALLOY:-true}
+      NODE_ENV: development
+      PORT: 5000
+      MONGODB_URI: mongodb://127.0.0.1:27017/luxury-events
+      CLIENT_URL: http://localhost:8080
+    depends_on:
+      database:
+        condition: service_healthy
+    command: bash -lc "npm install --package-lock=false && npm run dev"
+
+volumes:
+  mongo-data:
+  server-node-modules:
